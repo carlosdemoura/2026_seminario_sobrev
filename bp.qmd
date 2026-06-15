@@ -1,0 +1,490 @@
+---
+title: "Polinômios de Bernstein e Regressão Não Paramétrica para Dados de Sobrevivência"
+author:
+  - Carlos
+  - Fidel
+date: today
+lang: pt
+format:
+  revealjs:
+    slide-number: true
+    toc: false
+    transition: slide
+    background-transition: fade
+    incremental: false
+    smaller: false
+    scrollable: false
+    embed-resources: true
+    highlight-style: github
+---
+
+## Agenda {.center}
+
+:::: {.columns}
+::: {.column width="50%"}
+**Motivação**
+
+- Limitações do modelo de Cox
+- Alternativas semiparamétricas
+- Caso das curvas cruzadas
+
+**Modelo**
+
+- Definições básicas
+- Covariável binária
+- Covariável contínua
+:::
+
+::: {.column width="50%"}
+**Propriedades**
+
+- Existência e unicidade do EMV
+- Consistência
+- Taxa de convergência
+
+**Resultados**
+
+- Dados simulados
+- Dados reais
+:::
+::::
+
+---
+
+# Introdução {background-color="#1C3557"}
+
+## O Modelo de Cox e suas Limitações
+
+O modelo de riscos proporcionais (Cox, 1972) modela a taxa de risco condicional como
+
+$$h(t \mid Z) = h_0(t)\exp(\beta^\top Z)$$
+
+- $h_0(\cdot)$: risco basal não especificado
+- $\beta$: efeito das covariáveis — **constante no tempo**
+
+
+**Quando a suposição PH falha?**
+
+> A violação da proporcionalidade pode levar a inferências errôneas (Schemper, 1992)
+
+---
+
+## O Problema das Curvas Cruzadas
+
+Nenhum dos modelos paramétricos comuns (PH, PO, AFT) acomoda curvas de sobrevivência que se cruzam
+
+:::: {.columns}
+::: {.column width="50%"}
+**Exemplos reais:**
+
+- Ensaios clínicos de câncer: efeito do uso de quimio apenas pode mudar a curto vs. longo prazo.
+
+- Dolton & O'Neill (1996): efeito não proporcional de aconselhamento no tempo de saída do seguro-desemprego no Reino Unido
+:::
+
+::: {.column width="50%"}
+**Solução comum na literatura:**
+
+- Extensões baseadas em efeito variável no tempo: trocar $\beta$ por $\beta(t)$.
+
+- Problema: função de log-verossimilhança muito mais complicada; computacionalmente intensivo.
+
+:::
+::::
+
+---
+
+## Abordagem do artigo
+
+**Ideia central:** modelar diretamente a função de risco condicional $h(t \mid Z)$ usando polinômios de Bernstein. Essa abordagem goza de três propriedades:
+
+::: {.incremental}
+1. Existe EMV para $h(t \mid Z)$
+2. O modelo engloba a estrutura PH como caso especial
+3. Estabelece consistência e taxa de convergência sob condições de regularidade fracas
+:::
+
+---
+
+## Vantagens dos Polinômios de Bernstein
+
+Os estimadores baseados em PB podem ser vistos como **estimadores-núcleo com polinômios espacialmente adaptativos** como funções de peso (Tenbusch, 1994, 1997). Em vez de usar a mesma função-núcleo, o núcleo em estimadores baseados em PB **adapta-se às posições dos nós**
+
+**Vantagens práticas:**
+
+- Monotonicidade da hazard cumulativa
+- Diferenciabilidade suave
+- log-verossimilhança, gradiente e Hessiana em formas fechadas simples
+- Melhor comportamento nos bordos
+- Melhor preservação de forma das curvas de sobrevivência
+
+---
+
+# Modelo {background-color="#1C3557"}
+
+## Definições Básicas
+
+Observamos $(X_i, \Delta_i)$, $i = 1, \ldots, n$, onde
+
+$$X_i = \min(T_i, C_i), \qquad \Delta_i = \mathbf{1}(T_i \leq C_i)$$
+
+- $T_i$: tempo de falha; $C_i$: tempo de censura  
+- Censura não informativa à direita: $T_i \perp C_i$
+
+. . .
+
+Existe $\tau < \infty$ tal que $\tau = \inf\{t : S(t) = 0\}$.
+
+A **hazard cumulativa** e a **taxa de risco** satisfazem
+
+$$H(t) = -\log S(t)$$
+
+---
+
+## O Modelo via Polinômios de Bernstein
+
+O Polinômio de Bernstein de ordem $m$ para uma função $H(\cdot)$ qualquer em $(0, \tau]$ é dado por
+
+$$B(t;\, m, H) = \sum_{k=0}^{m} H\!\left(\tfrac{k}{m}\tau\right)\binom{m}{k}\!\left(\tfrac{t}{\tau}\right)^{\!k}\!\left(1-\tfrac{t}{\tau}\right)^{\!m-k}$$
+
+Pelo Teorema de Weierstrass: $B(\cdot;\, m, H) \to H(\cdot)$ uniformemente em $(0, \tau]$ quando $m \to \infty$. Ao longo do artigo o sub-índice $m$ nas funções indica uma escolha fixa de $m$.
+
+. . .
+
+Definindo as **funções base** $g_{m,k}(t) = f_\beta(t/\tau;\, k,\, m-k+1)/\tau$, o modelo para a taxa de risco e a hazard cumulativa é
+
+$$\boxed{h_m(t,\gamma) = \sum_{k=1}^m \gamma_k\, g_{m,k}(t) = \gamma^\top g_m(t)}$$
+
+$$H_m(t,\gamma) = \sum_{k=1}^m \gamma_k\, G_{m,k}(t) = \gamma^\top G_m(t)$$
+
+com $\gamma_k \geq 0$, $G_{m,k}(t) = \int_0^t g_{m,k}(u)\,du$ (FDA da Beta$(k, m-k+1)$ em $t/\tau$).
+
+---
+
+## Log-Verossimilhança e EMV
+
+A log-verossimilhança correspondente é
+
+$$\ell(\gamma) = \sum_{i=1}^n \bigl\{\Delta_i \log(U_i^\top \gamma) - V_i^\top \gamma\bigr\}$$
+
+onde $U_i = g_m(X_i)$ e $V_i = G_m(X_i)$.
+
+. . .
+
+**Existência e unicidade:**
+
+> $\ell(\gamma)$ é estritamente côncava e $\ell(\gamma) \to -\infty$ quando $\gamma \to \partial C_m$, onde $C_m = [0,\infty)^m$.  
+> Logo, $\hat\gamma = \arg\max_{\gamma \in C_m} \ell(\gamma)$ existe e é único.
+
+. . .
+
+Gradiente e Hessiana em forma fechada:
+
+$$\frac{\partial \ell}{\partial \gamma} = \sum_{i=1}^n \left(\frac{\Delta_i U_i}{U_i^\top \gamma} - V_i\right), \qquad \frac{\partial^2 \ell}{\partial \gamma\,\partial \gamma^\top} = -\sum_{i=1}^n \frac{\Delta_i U_i U_i^\top}{(U_i^\top \gamma)^2}$$
+
+---
+
+## Covariável Binária (ou Categórica)
+
+Para $Z \in \{0, 1\}$ (ex: grupo de tratamento):
+
+$$h_m(t, \gamma \mid Z) = \bigl[(1-Z)\,\gamma_0^\top + Z\,\gamma_1^\top\bigr] g_m(t)$$
+
+$$H_m(t, \gamma \mid Z) = \bigl[(1-Z)\,\gamma_0^\top + Z\,\gamma_1^\top\bigr] G_m(t)$$
+
+. . .
+
+Extensão para $J$ categorias $Z \in \{1, \ldots, J\}$:
+
+$$h_m(t,\gamma \mid Z) = \left[\sum_{j=1}^J \mathbf{1}(Z=j)\,\gamma_j^\top\right] g_m(t)$$
+
+. . .
+
+A log-verossimilhança mantém **a mesma forma**, garantindo existência e unicidade do EMV.  
+Análogo a um **ANOVA de 1 via** sobre a taxa de risco discretizada.
+
+---
+
+## Covariável Contínua
+
+Para $Z$ contínua, mapeamos $\tilde{Z} = a(Z) \in (0,1)$ e aproximamos $\gamma_k(\cdot)$ com outro PB de ordem $m$:
+
+$$\gamma_k(Z) = \sum_{j=1}^m \gamma_{kj}\, \tilde{g}_{m,j}(\tilde{Z}), \qquad \tilde{g}_{m,j}(\tilde{Z}) = \frac{f_\beta(\tilde{Z};\, j,\, m-j+1)}{m}$$
+
+. . .
+
+O modelo completo (duplo PB) fica:
+
+$$h_m(t,\gamma \mid Z) = \sum_{k=1}^m \sum_{j=1}^m \gamma_{kj}\,\tilde{g}_{m,j}(\tilde{Z})\,g_{m,k}(t)$$
+
+$$H_m(t,\gamma \mid Z) = \sum_{k=1}^m \sum_{j=1}^m \gamma_{kj}\,\tilde{g}_{m,j}(\tilde{Z})\,G_{m,k}(t)$$
+
+---
+
+## Caso Especial: Modelo PH como Sub-caso
+
+Quando o efeito do tempo e o efeito da covariável se fatoram — $\gamma_{kj} = \gamma_k \tilde\gamma_j$ — o modelo se simplifica para
+
+$$h_m(t,\gamma \mid Z) = \underbrace{\sum_{k=1}^m \gamma_k\, g_{m,k}(t)}_{h_{m0}(t)} \cdot \exp\!\left[\mu(Z)\right]$$
+
+onde $\mu(Z) = \log\!\left(\tilde\gamma^\top \tilde{g}_m(\tilde{Z})\right)$.
+
+. . .
+
+> Se $\mu(\cdot)$ é linear em $Z$, recuperamos o **modelo de Cox PH** exatamente.
+
+. . .
+
+Isso mostra que o modelo de Bernstein **engloba** a estrutura PH.
+
+---
+
+# Propriedades Assintóticas {background-color="#1C3557"}
+
+## Espaço de Parâmetros e Sieve
+
+Condições sobre a verdadeira taxa de risco $h_0$:
+
+- **(I)** $\tau = \inf\!\left\{t > 0 : \int_0^t h_0(u)\,du = \infty\right\} < \infty$
+- **(II)** $h_0(\cdot)$ é contínua em $[0,\tau]$ e $h_0(t) \geq \varepsilon > 0$
+- **(III)** $h_0^{(1)}(\cdot)$ é Hölder-contínua com expoente $\alpha_0 \in (0,1]$: $|h_0^{(1)}(t_1) - h_0^{(1)}(t_2)| \leq M|t_1 - t_2|^{\alpha_0}$
+
+. . .
+
+O **sieve** de Bernstein de ordem $m = m(n)$:
+
+$$\Theta_m = \left\{\theta_m(t) = \sum_{k=1}^m \gamma_k\, g_{m,k}(t) : \gamma \in [0, L_\gamma]^m\right\}$$
+
+com $m = o(n^\kappa)$. Pelo Teorema de Weierstrass, $\bigcup_{m=1}^\infty \Theta_m$ é denso em $\Theta$ na métrica de Hellinger.
+
+---
+
+## Consistência
+
+A métrica de Hellinger entre dois riscos $\theta_1, \theta_2$ é
+
+$$d(\theta_1, \theta_2) = \left[\int \!\left(p_{\theta_1}^{1/2} - p_{\theta_2}^{1/2}\right)^2 d\mu\right]^{1/2}$$
+
+. . .
+
+**Teorema 1 (Consistência):**
+
+> Sob as condições (I)–(II) e com o sieve $\Theta_m$ definido acima,
+> $$\hat{h}_{m,n}(\cdot) \xrightarrow{\,\text{q.c.}\,} h_0(\cdot) \quad \text{quando } m, n \to \infty$$
+
+. . .
+
+A prova usa o framework de Geman & Hwang (1982): compacidade de $\Theta_m$, semicontinuidade de $f(x,\delta,\theta)$, e a densidade do sieve via Weierstrass.
+
+---
+
+## Taxa de Convergência
+
+**Teorema 2 (Taxa de Convergência):**
+
+> Sob as condições (I)–(III), se $m = o(n^\kappa)$ com $\kappa = \dfrac{2}{3 + 2\alpha_0}$, então
+>
+> $$d(\hat{h}_{m,n},\, h_0) = O_p\!\left(n^{-\frac{1+\alpha_0}{3+2\alpha_0}}\right)$$
+
+. . .
+
+**Casos particulares:**
+
+| $\alpha_0$ | Suavidade de $h_0$ | Taxa | $\kappa$ |
+|:---:|---|:---:|:---:|
+| $1$ | segunda derivada finita | $O_p(n^{-2/5})$ | $2/5$ |
+| $1/2$ | (escolha empírica) | $O_p(n^{-3/7})$ | $2/7$... |
+| $0$ | primeira derivada apenas | $O_p(n^{-1/3})$ | $2/3$ |
+
+. . .
+
+Na prática, usa-se $m = \lceil\sqrt{n}\rceil$ ($\kappa = 0{,}5$, correspondendo a $\alpha_0 = 0{,}5$).
+
+---
+
+# Resultados Numéricos {background-color="#1C3557"}
+
+## Configuração das Simulações
+
+**Critério:** Erro Absoluto Integrado (EAI)
+
+$$\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|, \quad J = 1000$$
+
+. . .
+
+**Configuração:**
+
+- $n = 100$; censura aleatória exponencial com taxas $R_c \in \{0\%, 30\%, 50\%\}$
+- Ordem dos PB: $m = \lceil\sqrt{n}\rceil = 10$
+- $N = 1000$ réplicas de Monte Carlo
+
+---
+
+## Covariável Binária: Curvas que se Cruzam
+
+Tempos de falha Log-Normal:
+
+- Controle: $\mu = -0{,}1$, $\sigma = 0{,}5$ (log-escala)
+- Tratamento: $\mu = 0$, $\sigma = 0{,}25$ (log-escala)
+
+Métodos comparados: **PB** (nosso), **Kaplan–Meier**, **HARE**
+
+. . .
+
+**Mediana do EAI $\times 100$:**
+
+|  | Controle 0% | 30% | 50% | Trat. 0% | 30% | 50% |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **PB** | **1,49** | **1,89** | **2,43** | **0,80** | **0,91** | **1,02** |
+| KM | 1,79 | 2,26 | 3,05 | 0,87 | 1,10 | 1,29 |
+| HARE | 1,96 | 2,27 | 2,58 | 1,08 | 1,39 | 1,59 |
+
+. . .
+
+PB obteve o **menor EAI em 49–72%** das réplicas no grupo tratamento.
+
+---
+
+## Covariável Contínua: Modelo Mal-Especificado
+
+Dados gerados pelo modelo log-normal não linear heterocedástico:
+
+$$\log T = \mu(Z) + \varepsilon, \quad \mu(Z) = \cos(\pi Z), \quad \varepsilon \mid Z \sim N(0, |Z|)$$
+
+Métodos comparados: **PB**, Cox PH (mal-especificado), AFT (mal-especificado), HARE
+
+. . .
+
+**Mediana do EAI $\times 100$ em $Z = 0{,}5$:**
+
+|  | 0% | 30% | 50% | Menor EAI (0%) | 30% | 50% |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **PB** | **2,29** | **2,63** | **2,93** | **75%** | **76%** | **71%** |
+| PH | 5,22 | 5,70 | 5,97 | 3% | 6% | 7% |
+| AFT | 7,83 | 10,13 | 13,51 | 0% | 0% | 0% |
+| HARE | 3,23 | 3,80 | 4,09 | 22% | 19% | 22% |
+
+---
+
+## Aplicações: Dados de Câncer Gástrico
+
+**Estudo:** Stablein et al. (1981) — $n = 90$ pacientes com carcinoma gástrico avançado
+
+- 45 pacientes: quimioterapia apenas
+- 45 pacientes: quimioterapia + radioterapia
+
+. . .
+
+Usando o modelo da Seção 2.1 com $m = \lceil\sqrt{90}\rceil = 10$:
+
+:::: {.columns}
+::: {.column width="55%"}
+- Curvas KM se cruzam em ~1000 dias  
+- PB estima curvas **muito mais suaves**  
+- Permite estimar o **tempo de cruzamento com precisão**: $t^* = 952$ dias  
+- KM padrão não permite estimar $t^*$ diretamente
+:::
+::: {.column width="45%"}
+```{=html}
+<div style="background:#F0F7F4; border-radius:10px; padding:16px; font-size:0.82em;">
+  <strong>Interpretação clínica:</strong><br>
+  Antes de 952 dias: quimio sozinha tem melhor sobrevida.<br><br>
+  Após 952 dias: combinação quimio+radio passa a ser superior.
+</div>
+```
+:::
+::::
+
+---
+
+## Aplicações: Dados VA de Câncer de Pulmão
+
+**Estudo:** Prentice (1973) — $n = 137$ pacientes, 2 grupos de tratamento + 5 covariáveis
+
+Covariáveis selecionadas: **Karnofsky score** (contínua, 0–100) e **tipo celular** (categórica: escamosa, pequena, adeno, grande)
+
+. . .
+
+Modelo de **coeficiente parcialmente linear** com $m = \lceil\sqrt{137}\rceil = 12$:
+
+$$h_m(t,\gamma \mid Z_1, Z_2) = \bigl[\phi(Z_1) + \psi(Z_2)\bigr]^\top g_m(t)$$
+
+. . .
+
+**Principais achados:**
+
+- Pacientes com maior Karnofsky $\Rightarrow$ maior sobrevida em todos os grupos
+- Maior diferença entre tratamentos: **tipo celular pequeno**
+  - Standard quimio $>$ test quimio neste subgrupo
+- Tipo escamoso recebendo test quimio: melhor perfil de sobrevivência geral
+- Tipos adeno e grande: contornos similares entre tratamentos
+
+---
+
+# Conclusões {background-color="#1C3557"}
+
+## Resumo
+
+**Contribuições principais:**
+
+::: {.incremental}
+1. **Formulação unificada:** para covariáveis categóricas e contínuas, a log-verossimilhança assume sempre a mesma forma simples $\ell(\gamma) = \sum_i \{\Delta_i \log(U_i^\top \gamma) - V_i^\top \gamma\}$
+
+2. **Computação atraente:** gradiente e Hessiana em forma fechada permitem Newton–Raphson e variantes quasi-Newton (e.g., L-BFGS-B)
+
+3. **Engloba PH:** o modelo de Cox é um caso especial quando $\gamma_{kj} = \gamma_k \tilde\gamma_j$ e $\mu(Z)$ linear
+
+4. **Propriedades teóricas:** consistência quase-certa e taxa $O_p(n^{-(1+\alpha_0)/(3+2\alpha_0)})$
+
+5. **Robusto na prática:** supera PH e AFT mal-especificados; competitivo com HARE
+:::
+
+---
+
+## Limitações e Extensões
+
+**Escolha da ordem $m$:**
+
+$$m = \lceil\sqrt{n}\rceil \quad \text{(compromisso viés–variância)}$$
+
+BIC sempre escolheu a menor ordem no intervalo testado.  
+Validação cruzada para dados censurados em regressão: questão em aberto.
+
+. . .
+
+**Múltiplas covariáveis contínuas:**
+
+- Polinômios de Bernstein multivariados: alta dimensão com muitas covariáveis
+- Modelo aditivo: cada covariável entra separadamente em $\psi_\ell(Z_\ell)$
+- **Modelo de índice único:** reduz dimensão para um escalar antes de aplicar o método
+
+. . .
+
+**Estabilidade computacional:** o algoritmo convergiu em **todas** as réplicas simuladas; HARE falhou em 39/1000 réplicas com $R_c = 50\%$.
+
+---
+
+## Referências Principais
+
+- Cox, D.R. (1972). Regression models and life-tables. *J. R. Stat. Soc. B*, 34, 187–220.
+- Osman, M. & Ghosh, S.K. (2012). Nonparametric regression models for right-censored data using Bernstein polynomials. *Comput. Stat. Data Anal.*, 56, 559–573.
+- Carnicer, J.M. & Peña, J.M. (1993). Shape preserving representations and optimality of the Bernstein basis. *Adv. Comput. Math.*, 1, 173–196.
+- Geman, S. & Hwang, C. (1982). Nonparametric maximum likelihood estimation by the method of sieves. *Ann. Statist.*, 10, 401–414.
+- Shen, X. & Wong, W.H. (1994). Convergence rate of sieve estimator. *Ann. Statist.*, 23, 580–615.
+- Kooperberg, C., Stone, C. & Truong, Y.K. (1995). Hazard regression. *JASA*, 90, 78–94.
+- Stablein, D.M., Carter, W.H. & Novak, J.W. (1981). Analysis of survival data with nonproportional hazard functions. *Control. Clin. Trials*, 2, 149–159.
+
+---
+
+## {.center background-color="#1C3557"}
+
+```{=html}
+<div style="text-align:center; color:white;">
+  <h2 style="color:white;">Obrigado!</h2>
+  <p style="font-size:1.1em; margin-top:1em;">
+    Osman & Ghosh (2012)<br>
+    <em>Nonparametric regression models for right-censored data<br>using Bernstein polynomials</em><br>
+    Computational Statistics &amp; Data Analysis, 56, 559–573
+  </p>
+</div>
+```

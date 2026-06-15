@@ -1,0 +1,97 @@
+---
+title: "Bernstein"
+author:
+  - Carlos
+  - Fidel
+format:
+  html:
+    embed-resources: true
+---
+
+## Introdução
+
+The proposed methodology has three key features:
+
+(i) the smooth estimator of the conditional hazard rate is shown to be a unique so-
+lution of a strictly convex optimization problem for a wide range of applications; making
+it computationally attractive
+
+(ii) the model is shown to encompass a proportional hazards
+structure
+
+(iii) large sample properties including consistency and convergence rates
+are established under a set of mild regularity conditions.
+
+the violation of the proportionality assumption could lead to erroneous inference
+
+Alternatives to PH: PO & AFT, bu8t neither can accommodate crossing survival lines.
+
+Other alternatives to accommodate lack of proportionality: time-varying effect $\beta(t)$, which is computationally intensive and because of complications on the form of the likelihood function.
+Examples in data:
+
+* cancer effect of chemo only vs chemo + radio
+* Dolton and O’Neill (1996): non-proportional effect of government official counseling on the hazard function of unemployment benefits sign-offs in the UK
+
+"
+Perperoglou et al.
+(2007) pointed out that when survival curves cross, over-emphasizing on the regression coefficient might not be appropriate.
+The reason is that the appealing feature of easy interpretation and estimation of the Cox PH model, which comes from the
+separation of time and covariate effects, will be lost under nonproportional hazards. Instead, the entire conditional hazard
+or survival curve will be more informative to medical researchers. Therefore, in this paper we take a different direction by
+directly modeling the conditional hazard function using Bernstein polynomials.
+"
+
+"
+As pointed out by Tenbusch (1994, 1997), the estimators based on Bernstein polynomials can be regarded as kernel-
+based estimators with spatial adaptive polynomials as weight or kernel functions. So instead of using the same kernel
+function, the kernel function in the Bernstein polynomial based estimator adapts itself to the positions of the knots specified.
+"
+
+Alternativas não paramétricas aos polinômios de Bern.: kernel method and smoothing splines.
+
+"
+So instead of using the same kernel
+function, the kernel function in the Bernstein polynomial based estimator adapts itself to the positions of the knots specified.
+It is also this property makes the estimators based on Bernstein polynomials enjoy better boundary behavior than the usual
+kernel-based estimators.
+"
+
+Advantages of Bernestein Poly:
+* Monotonicity of the cumulative hazard function can be modeled naturally
+* Bernstein polynomials have nice differentiability properties
+* Log-likelihood, score function, and Hessian matrix all take relatively easy forms
+* Carnicer and Peña (1993): BP have the best shape-preserving property among all approximation polynomial
+
+Trabalharemos apenas com censura não informativa à direita.
+
+## Definições básicas
+
+Considere uma população homogênea (sem covariáveis) com tempos observados $X_i$ e $\Delta_i$ indicadora de não censura
+
+Usaremos BP para aproximar, aqui $m$ denota o grau (finito) do polinômio
+
+Comentários sobre existência e unicidade do EMV
+
+### Exemplo didático: uma covariável binária {.unnumbered}
+
+Mesmo que ajustar uma curva para categoria
+
+Comentários sobre existência e unicidade do EMV
+
+### Exemplo didático: uma covariável contínua {.unnumbered}
+
+when the time effect and the covariate effect can be factored as $\gamma_{kj} = \gamma_k \tilde\gamma_j$ model simplifies to a proportional hazard model with the baseline hazard approximated by Bernstein polynomials and the covariate effect $\mu(Z) = \log(\tilde\gamma^{\top} g)$, se o efeito é assumido linear, caímos num modelo de Cox.
+
+## Aplicações
+
+### Estudo com dados simulados {.unnumbered}
+
+Oi
+
+### Dados reais {.unnumbered}
+
+Dados de 
+
+## Observações
+
+A escolha usual do grau do PB é $m = \lceil \sqrt n \rceil$. Um $m$ pequeno introduz muito viés, enquanto um $m$ grande demais introduz muita variabilidade. A sugestão dos autores é um compromisso que balanceia essas coisas
