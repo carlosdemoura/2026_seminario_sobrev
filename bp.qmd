@@ -179,7 +179,9 @@ onde $U_i = g_m(X_i)$ e $V_i = G_m(X_i)$.
 
 Gradiente e Hessiana em forma fechada:
 
-$$\frac{\partial \ell}{\partial \gamma} = \sum_{i=1}^n \left(\frac{\Delta_i U_i}{U_i^\top \gamma} - V_i\right), \qquad \frac{\partial^2 \ell}{\partial \gamma\,\partial \gamma^\top} = -\sum_{i=1}^n \frac{\Delta_i U_i U_i^\top}{(U_i^\top \gamma)^2}$$
+$$\frac{\partial \ell}{\partial \gamma} = \sum_{i=1}^n \left(\frac{\Delta_i U_i}{U_i^\top \gamma} - V_i\right)$$
+
+$$\frac{\partial^2 \ell}{\partial \gamma\,\partial \gamma^\top} = -\sum_{i=1}^n \frac{\Delta_i U_i U_i^\top}{(U_i^\top \gamma)^2}$$
 
 ---
 
@@ -197,17 +199,15 @@ Extensão para $J$ categorias $Z \in \{1, \ldots, J\}$:
 
 $$h_m(t,\gamma \mid Z) = \left[\sum_{j=1}^J \mathbf{1}(Z=j)\,\gamma_j^\top\right] g_m(t)$$
 
-. . .
-
-A log-verossimilhança mantém **a mesma forma**, garantindo existência e unicidade do EMV.  
-
 ---
 
 ## Covariável Contínua
 
 Para $Z$ contínua, mapeamos $\tilde{Z} = a(Z) \in (0,1)$ e aproximamos $\gamma_k(\cdot)$ com outro PB de ordem $m$:
 
-$$\gamma_k(Z) = \sum_{j=1}^m \gamma_{kj}\, \tilde{g}_{m,j}(\tilde{Z}), \qquad \tilde{g}_{m,j}(\tilde{Z}) = \frac{f_\beta(\tilde{Z};\, j,\, m-j+1)}{m}$$
+$$\gamma_k(Z) = \sum_{j=1}^m \gamma_{kj}\, \tilde{g}_{m,j}(\tilde{Z})$$
+
+$$\tilde{g}_{m,j}(\tilde{Z}) = \frac{f_\beta(\tilde{Z};\, j,\, m-j+1)}{m}$$
 
 ---
 
@@ -308,8 +308,8 @@ Na prática, usa-se $m = \lceil\sqrt{n}\rceil$ ($\kappa = 0{,}5$, correspondendo
 
 **Critério:** Erro Absoluto Integrado (EAI)
 
-$$\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|$$
-
+$$\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt$$
+$$\text{EAI} \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|$$
 . . .
 
 **Configuração:**
