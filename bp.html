@@ -443,7 +443,7 @@
 
   <meta name="author" content="Carlos">
   <meta name="author" content="Fidel">
-  <meta name="dcterms.date" content="2026-06-14">
+  <meta name="dcterms.date" content="2026-06-17">
   <title>Polinômios de Bernstein e Regressão Não Paramétrica para Dados de Sobrevivência</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -911,6 +911,7 @@ text-indent: -1em;
 }
 .reveal .slide:not(.center) {
 height: 100%;
+overflow-y: auto;
 }
 .reveal .slide.scrollable {
 overflow-y: auto;
@@ -1003,7 +1004,7 @@ Fidel
 </div>
 </div>
 
-  <p class="date">2026-06-14</p>
+  <p class="date">2026-06-17</p>
 </section>
 <section id="agenda" class="slide level2 center">
 <h2>Agenda</h2>
@@ -1053,12 +1054,12 @@ Fidel
 </ul>
 <p><strong>Quando a suposição PH falha?</strong></p>
 <blockquote>
-<p>A violação da proporcionalidade pode levar a inferências errôneas (Schemper, 1992) Alternativas existentes: Modelo PO e AFT</p>
+<p>A violação da proporcionalidade pode levar a inferências errôneas (Schemper, 1992)</p>
 </blockquote>
 </section>
 <section id="o-problema-das-curvas-cruzadas" class="slide level2">
 <h2>O Problema das Curvas Cruzadas</h2>
-<p>Nenhum desses modelos (PH, PO, AFT) acomoda curvas de sobrevivência que se cruzam</p>
+<p>Nenhum dos modelos paramétricos comuns (PH, PO, AFT) acomoda curvas de sobrevivência que se cruzam</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <p><strong>Exemplos reais:</strong></p>
@@ -1067,69 +1068,32 @@ Fidel
 <li><p>Dolton &amp; O’Neill (1996): efeito não proporcional de aconselhamento no tempo de saída do seguro-desemprego no Reino Unido</p></li>
 </ul>
 </div><div class="column" style="width:50%;">
-<p><strong>Solução comum na literatura:</strong> - Extensões baseadas em efeito variável no tempo: trocar <span class="math inline">\(\beta\)</span> por <span class="math inline">\(\beta(t)\)</span>.</p>
+<p><strong>Solução comum na literatura:</strong></p>
 <ul>
-<li>Problema: função de log-verossimilhança muito mais complicada; computacionalmente intensivo.</li>
+<li><p>Extensões baseadas em efeito variável no tempo: trocar <span class="math inline">\(\beta\)</span> por <span class="math inline">\(\beta(t)\)</span>.</p></li>
+<li><p>Problema: função de log-verossimilhança muito mais complicada; computacionalmente intensivo.</p></li>
 </ul>
 </div></div>
 </section>
-<section id="abordagem-do-artigo" class="slide level2">
+<section id="abordagem-do-artigo" class="slide level2 scrollable">
 <h2>Abordagem do artigo</h2>
-<blockquote>
-<p><em>“When survival curves cross, over-emphasizing on the regression coefficient might not be appropriate… the entire conditional hazard or survival curve will be more informative.”</em><br>
-— Perperoglou et al. (2007)</p>
-</blockquote>
-<div class="fragment">
-<p><strong>Ideia central:</strong> modelar diretamente a função de risco condicional <span class="math inline">\(h(t \mid Z)\)</span> usando <strong>polinômios de Bernstein</strong></p>
-</div>
-<div class="fragment">
-<p><strong>Três propriedades-chave da metodologia proposta:</strong></p>
+<p><strong>Ideia central:</strong> modelar diretamente a função de risco condicional <span class="math inline">\(h(t \mid Z)\)</span> usando polinômios de Bernstein. Essa abordagem goza de três propriedades:</p>
 <ol type="1">
-<li class="fragment">O estimador suave de <span class="math inline">\(h(t \mid Z)\)</span> é a <strong>solução única</strong> de um problema de otimização estritamente convexo</li>
-<li class="fragment">O modelo <strong>engloba a estrutura PH</strong> como caso especial</li>
-<li class="fragment">Estabelece <strong>consistência e taxa de convergência</strong> sob condições de regularidade fracas</li>
+<li class="fragment">Existe EMV para <span class="math inline">\(h(t \mid Z)\)</span></li>
+<li class="fragment">O modelo engloba a estrutura PH como caso especial</li>
+<li class="fragment">Estabelece consistência e taxa de convergência sob condições de regularidade fracas</li>
 </ol>
-</div>
 </section>
-<section id="vantagens-dos-polinômios-de-bernstein" class="slide level2">
-<h2>Vantagens dos Polinômios de Bernstein</h2>
-<p>Os estimadores baseados em PB podem ser vistos como <strong>estimadores-núcleo com polinômios espacialmente adaptativos</strong> como funções de peso (Tenbusch, 1994, 1997)</p>
-<div class="fragment">
-<p>Em vez de usar a mesma função-núcleo, o núcleo em estimadores baseados em PB <strong>adapta-se às posições dos nós</strong></p>
-</div>
-<div class="fragment">
+<section id="vantagens-dos-pb" class="slide level2">
+<h2>Vantagens dos PB</h2>
+<p>Os estimadores baseados em PB podem ser vistos como estimadores-núcleo. Em vez de usar a mesma função-núcleo, o núcleo em estimadores baseados em PB adapta-se às posições dos nós.</p>
 <p><strong>Vantagens práticas:</strong></p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Propriedade</th>
-<th>Benefício</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Monotonicidade da hazard cumulativa</td>
-<td>modelada naturalmente via <span class="math inline">\(\gamma_k \geq 0\)</span></td>
-</tr>
-<tr class="even">
-<td>Diferenciabilidade suave</td>
-<td>log-verossimilhança, gradiente e Hessiana em formas fechadas simples</td>
-</tr>
-<tr class="odd">
-<td>Melhor comportamento nos bordos</td>
-<td>superioridade sobre estimadores-núcleo padrão</td>
-</tr>
-<tr class="even">
-<td>Melhor preservação de forma</td>
-<td>Carnicer &amp; Peña (1993)</td>
-</tr>
-</tbody>
-</table>
-</div>
+<ul>
+<li>Monotonicidade da hazard cumulativa</li>
+<li>Diferenciabilidade suave</li>
+<li>log-verossimilhança, gradiente e Hessiana em formas fechadas simples</li>
+<li>Melhor preservação de forma das curvas de sobrevivência</li>
+</ul>
 </section>
 <section class="slide level2">
 
@@ -1151,20 +1115,21 @@ Fidel
 <div class="fragment">
 <p>Existe <span class="math inline">\(\tau &lt; \infty\)</span> tal que <span class="math inline">\(\tau = \inf\{t : S(t) = 0\}\)</span>.</p>
 <p>A <strong>hazard cumulativa</strong> e a <strong>taxa de risco</strong> satisfazem</p>
-<p><span class="math display">\[H(t) = -\log S(t), \qquad h(t) = \dot{H}(t)\]</span></p>
+<p><span class="math display">\[H(t) = -\log S(t)\]</span></p>
 </div>
 </section>
 <section id="o-modelo-via-polinômios-de-bernstein" class="slide level2">
 <h2>O Modelo via Polinômios de Bernstein</h2>
-<p>O Polinômio de Bernstein de ordem <span class="math inline">\(m\)</span> para <span class="math inline">\(H(\cdot)\)</span> em <span class="math inline">\((0, \tau]\)</span> é</p>
+<p>O Polinômio de Bernstein de ordem <span class="math inline">\(m\)</span> para uma função <span class="math inline">\(H(\cdot)\)</span> qualquer em <span class="math inline">\((0, \tau]\)</span> é dado por</p>
 <p><span class="math display">\[B(t;\, m, H) = \sum_{k=0}^{m} H\!\left(\tfrac{k}{m}\tau\right)\binom{m}{k}\!\left(\tfrac{t}{\tau}\right)^{\!k}\!\left(1-\tfrac{t}{\tau}\right)^{\!m-k}\]</span></p>
-<p>Pelo Teorema de Weierstrass: <span class="math inline">\(B(\cdot;\, m, H) \to H(\cdot)\)</span> uniformemente em <span class="math inline">\((0, \tau]\)</span> quando <span class="math inline">\(m \to \infty\)</span>.</p>
-<div class="fragment">
-<p>Definindo as <strong>funções base</strong> <span class="math inline">\(g_{m,k}(t) = f_\beta(t/\tau;\, k,\, m-k+1)/\tau\)</span>, o modelo para a taxa de risco e a hazard cumulativa é</p>
+<p>Pelo Teorema de Weierstrass: <span class="math inline">\(B(\cdot;\, m, H) \to H(\cdot)\)</span> uniformemente em <span class="math inline">\((0, \tau]\)</span> quando <span class="math inline">\(m \to \infty\)</span>. Ao longo do artigo o sub-índice <span class="math inline">\(m\)</span> nas funções indica uma escolha fixa de <span class="math inline">\(m\)</span>.</p>
+</section>
+<section class="slide level2">
+
+<p>Definindo as funções base <span class="math inline">\(g_{m,k}(t) = f_\beta(t/\tau;\, k,\, m-k+1)/\tau\)</span>, o modelo para a taxa de risco e a hazard cumulativa é</p>
 <p><span class="math display">\[\boxed{h_m(t,\gamma) = \sum_{k=1}^m \gamma_k\, g_{m,k}(t) = \gamma^\top g_m(t)}\]</span></p>
 <p><span class="math display">\[H_m(t,\gamma) = \sum_{k=1}^m \gamma_k\, G_{m,k}(t) = \gamma^\top G_m(t)\]</span></p>
 <p>com <span class="math inline">\(\gamma_k \geq 0\)</span>, <span class="math inline">\(G_{m,k}(t) = \int_0^t g_{m,k}(u)\,du\)</span> (FDA da Beta<span class="math inline">\((k, m-k+1)\)</span> em <span class="math inline">\(t/\tau\)</span>).</p>
-</div>
 </section>
 <section id="log-verossimilhança-e-emv" class="slide level2">
 <h2>Log-Verossimilhança e EMV</h2>
@@ -1178,10 +1143,11 @@ Fidel
 Logo, <span class="math inline">\(\hat\gamma = \arg\max_{\gamma \in C_m} \ell(\gamma)\)</span> existe e é único.</p>
 </blockquote>
 </div>
-<div class="fragment">
+</section>
+<section class="slide level2">
+
 <p>Gradiente e Hessiana em forma fechada:</p>
 <p><span class="math display">\[\frac{\partial \ell}{\partial \gamma} = \sum_{i=1}^n \left(\frac{\Delta_i U_i}{U_i^\top \gamma} - V_i\right), \qquad \frac{\partial^2 \ell}{\partial \gamma\,\partial \gamma^\top} = -\sum_{i=1}^n \frac{\Delta_i U_i U_i^\top}{(U_i^\top \gamma)^2}\]</span></p>
-</div>
 </section>
 <section id="covariável-binária-ou-categórica" class="slide level2">
 <h2>Covariável Binária (ou Categórica)</h2>
@@ -1193,19 +1159,19 @@ Logo, <span class="math inline">\(\hat\gamma = \arg\max_{\gamma \in C_m} \ell(\g
 <p><span class="math display">\[h_m(t,\gamma \mid Z) = \left[\sum_{j=1}^J \mathbf{1}(Z=j)\,\gamma_j^\top\right] g_m(t)\]</span></p>
 </div>
 <div class="fragment">
-<p>A log-verossimilhança mantém <strong>a mesma forma</strong>, garantindo existência e unicidade do EMV.<br>
-Análogo a um <strong>ANOVA de 1 via</strong> sobre a taxa de risco discretizada.</p>
+<p>A log-verossimilhança mantém <strong>a mesma forma</strong>, garantindo existência e unicidade do EMV.</p>
 </div>
 </section>
 <section id="covariável-contínua" class="slide level2">
 <h2>Covariável Contínua</h2>
 <p>Para <span class="math inline">\(Z\)</span> contínua, mapeamos <span class="math inline">\(\tilde{Z} = a(Z) \in (0,1)\)</span> e aproximamos <span class="math inline">\(\gamma_k(\cdot)\)</span> com outro PB de ordem <span class="math inline">\(m\)</span>:</p>
 <p><span class="math display">\[\gamma_k(Z) = \sum_{j=1}^m \gamma_{kj}\, \tilde{g}_{m,j}(\tilde{Z}), \qquad \tilde{g}_{m,j}(\tilde{Z}) = \frac{f_\beta(\tilde{Z};\, j,\, m-j+1)}{m}\]</span></p>
-<div class="fragment">
+</section>
+<section id="covariável-contínua-1" class="slide level2">
+<h2>Covariável Contínua</h2>
 <p>O modelo completo (duplo PB) fica:</p>
 <p><span class="math display">\[h_m(t,\gamma \mid Z) = \sum_{k=1}^m \sum_{j=1}^m \gamma_{kj}\,\tilde{g}_{m,j}(\tilde{Z})\,g_{m,k}(t)\]</span></p>
 <p><span class="math display">\[H_m(t,\gamma \mid Z) = \sum_{k=1}^m \sum_{j=1}^m \gamma_{kj}\,\tilde{g}_{m,j}(\tilde{Z})\,G_{m,k}(t)\]</span></p>
-</div>
 </section>
 <section id="caso-especial-modelo-ph-como-sub-caso" class="slide level2">
 <h2>Caso Especial: Modelo PH como Sub-caso</h2>
@@ -1214,7 +1180,7 @@ Análogo a um <strong>ANOVA de 1 via</strong> sobre a taxa de risco discretizada
 <p>onde <span class="math inline">\(\mu(Z) = \log\!\left(\tilde\gamma^\top \tilde{g}_m(\tilde{Z})\right)\)</span>.</p>
 <div class="fragment">
 <blockquote>
-<p>Se <span class="math inline">\(\mu(\cdot)\)</span> é linear em <span class="math inline">\(Z\)</span>, recuperamos o <strong>modelo de Cox PH</strong> exatamente.</p>
+<p>Se <span class="math inline">\(\mu(\cdot)\)</span> é linear em <span class="math inline">\(Z\)</span>, voltamos para o modelo PH.</p>
 </blockquote>
 </div>
 <div class="fragment">
@@ -1312,10 +1278,11 @@ Análogo a um <strong>ANOVA de 1 via</strong> sobre a taxa de risco discretizada
 <section id="configuração-das-simulações" class="slide level2">
 <h2>Configuração das Simulações</h2>
 <p><strong>Critério:</strong> Erro Absoluto Integrado (EAI)</p>
-<p><span class="math display">\[\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|, \quad J = 1000\]</span></p>
+<p><span class="math display">\[\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|\]</span></p>
 <div class="fragment">
 <p><strong>Configuração:</strong></p>
 <ul>
+<li><span class="math inline">\(J = 1000\)</span>;</li>
 <li><span class="math inline">\(n = 100\)</span>; censura aleatória exponencial com taxas <span class="math inline">\(R_c \in \{0\%, 30\%, 50\%\}\)</span></li>
 <li>Ordem dos PB: <span class="math inline">\(m = \lceil\sqrt{n}\rceil = 10\)</span></li>
 <li><span class="math inline">\(N = 1000\)</span> réplicas de Monte Carlo</li>
@@ -1515,7 +1482,7 @@ Análogo a um <strong>ANOVA de 1 via</strong> sobre a taxa de risco discretizada
 <h1>Conclusões</h1>
 
 </section>
-<section id="resumo" class="slide level2">
+<section id="resumo" class="slide level2 scrollable">
 <h2>Resumo</h2>
 <p><strong>Contribuições principais:</strong></p>
 <ol type="1">

@@ -7,13 +7,13 @@ date: today
 lang: pt
 format:
   revealjs:
+    scrollable: true
     slide-number: true
     toc: false
     transition: slide
     background-transition: fade
     incremental: false
     smaller: false
-    scrollable: false
     embed-resources: true
     highlight-style: github
 ---
@@ -106,16 +106,15 @@ Nenhum dos modelos paramétricos comuns (PH, PO, AFT) acomoda curvas de sobreviv
 
 ---
 
-## Vantagens dos Polinômios de Bernstein
+## Vantagens dos PB
 
-Os estimadores baseados em PB podem ser vistos como **estimadores-núcleo com polinômios espacialmente adaptativos** como funções de peso (Tenbusch, 1994, 1997). Em vez de usar a mesma função-núcleo, o núcleo em estimadores baseados em PB **adapta-se às posições dos nós**
+Os estimadores baseados em PB podem ser vistos como estimadores-núcleo. Em vez de usar a mesma função-núcleo, o núcleo em estimadores baseados em PB adapta-se às posições dos nós.
 
 **Vantagens práticas:**
 
 - Monotonicidade da hazard cumulativa
 - Diferenciabilidade suave
 - log-verossimilhança, gradiente e Hessiana em formas fechadas simples
-- Melhor comportamento nos bordos
 - Melhor preservação de forma das curvas de sobrevivência
 
 ---
@@ -149,9 +148,9 @@ $$B(t;\, m, H) = \sum_{k=0}^{m} H\!\left(\tfrac{k}{m}\tau\right)\binom{m}{k}\!\l
 
 Pelo Teorema de Weierstrass: $B(\cdot;\, m, H) \to H(\cdot)$ uniformemente em $(0, \tau]$ quando $m \to \infty$. Ao longo do artigo o sub-índice $m$ nas funções indica uma escolha fixa de $m$.
 
-. . .
+---
 
-Definindo as **funções base** $g_{m,k}(t) = f_\beta(t/\tau;\, k,\, m-k+1)/\tau$, o modelo para a taxa de risco e a hazard cumulativa é
+Definindo as funções base $g_{m,k}(t) = f_\beta(t/\tau;\, k,\, m-k+1)/\tau$, o modelo para a taxa de risco e a hazard cumulativa é
 
 $$\boxed{h_m(t,\gamma) = \sum_{k=1}^m \gamma_k\, g_{m,k}(t) = \gamma^\top g_m(t)}$$
 
@@ -176,7 +175,7 @@ onde $U_i = g_m(X_i)$ e $V_i = G_m(X_i)$.
 > $\ell(\gamma)$ é estritamente côncava e $\ell(\gamma) \to -\infty$ quando $\gamma \to \partial C_m$, onde $C_m = [0,\infty)^m$.  
 > Logo, $\hat\gamma = \arg\max_{\gamma \in C_m} \ell(\gamma)$ existe e é único.
 
-. . .
+---
 
 Gradiente e Hessiana em forma fechada:
 
@@ -201,7 +200,6 @@ $$h_m(t,\gamma \mid Z) = \left[\sum_{j=1}^J \mathbf{1}(Z=j)\,\gamma_j^\top\right
 . . .
 
 A log-verossimilhança mantém **a mesma forma**, garantindo existência e unicidade do EMV.  
-Análogo a um **ANOVA de 1 via** sobre a taxa de risco discretizada.
 
 ---
 
@@ -211,7 +209,9 @@ Para $Z$ contínua, mapeamos $\tilde{Z} = a(Z) \in (0,1)$ e aproximamos $\gamma_
 
 $$\gamma_k(Z) = \sum_{j=1}^m \gamma_{kj}\, \tilde{g}_{m,j}(\tilde{Z}), \qquad \tilde{g}_{m,j}(\tilde{Z}) = \frac{f_\beta(\tilde{Z};\, j,\, m-j+1)}{m}$$
 
-. . .
+---
+
+## Covariável Contínua
 
 O modelo completo (duplo PB) fica:
 
@@ -231,7 +231,7 @@ onde $\mu(Z) = \log\!\left(\tilde\gamma^\top \tilde{g}_m(\tilde{Z})\right)$.
 
 . . .
 
-> Se $\mu(\cdot)$ é linear em $Z$, recuperamos o **modelo de Cox PH** exatamente.
+> Se $\mu(\cdot)$ é linear em $Z$, voltamos para o modelo PH.
 
 . . .
 
@@ -308,12 +308,13 @@ Na prática, usa-se $m = \lceil\sqrt{n}\rceil$ ($\kappa = 0{,}5$, correspondendo
 
 **Critério:** Erro Absoluto Integrado (EAI)
 
-$$\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|, \quad J = 1000$$
+$$\text{EAI} = \int_0^\tau |\hat{S}(t) - S_0(t)|\,dt \approx \frac{1}{J}\sum_{j=1}^J |\hat{S}(t_j) - S_0(t_j)|$$
 
 . . .
 
 **Configuração:**
 
+- $J = 1000$;
 - $n = 100$; censura aleatória exponencial com taxas $R_c \in \{0\%, 30\%, 50\%\}$
 - Ordem dos PB: $m = \lceil\sqrt{n}\rceil = 10$
 - $N = 1000$ réplicas de Monte Carlo
